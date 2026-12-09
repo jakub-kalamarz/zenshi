@@ -3,6 +3,7 @@ import { buildMobileSession, issueApiToken } from "@/lib/mobile-auth"
 import { mobileError, mobileJson, handleMobileOptions } from "@/lib/mobile-http"
 import { ensureAuthSchema } from "@/lib/auth-schema"
 import { hashPassword, validateCredentials } from "@/lib/credentials"
+import { notifySignup } from "@/lib/signup-notify"
 
 export async function POST(request: Request) {
   const { env } = await getCloudflareContext({ async: true })
@@ -53,6 +54,7 @@ export async function POST(request: Request) {
       credentials.password_salt,
     )
     .run()
+  await notifySignup(env, { name: validation.data.name, email })
 
   const token = await issueApiToken(env, userId, body?.label ?? null)
   const session = await buildMobileSession(env, {

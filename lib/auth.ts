@@ -9,6 +9,7 @@ import { normalizeEmail, normalizeName } from "@/lib/credentials";
 import { ensureGscSchema } from "@/lib/gsc-schema";
 import { getLocalePath, normalizeLocale } from "@/lib/locale";
 import { consumeOauthState, createOauthState } from "@/lib/mobile-auth";
+import { notifySignup } from "@/lib/signup-notify";
 
 type AuthUser = {
   id: string;
@@ -584,6 +585,7 @@ async function createUserFromGoogleInfo(env: CloudflareEnv, userInfo: GoogleUser
       userInfo.picture ?? null,
     )
     .run();
+  await notifySignup(env, { name: normalizeName(userInfo.name), email });
   return id;
 }
 
@@ -600,6 +602,7 @@ async function createUserFromAppleIdentity(
   )
     .bind(id, email, normalizeName(name), null)
     .run();
+  await notifySignup(env, { name: normalizeName(name), email });
   return id;
 }
 

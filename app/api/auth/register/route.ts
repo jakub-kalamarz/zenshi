@@ -9,6 +9,7 @@ import {
   normalizeName,
   validateCredentials,
 } from "@/lib/credentials"
+import { notifySignup } from "@/lib/signup-notify"
 
 export async function POST(request: Request) {
   const { env } = await getCloudflareContext({ async: true })
@@ -57,6 +58,7 @@ export async function POST(request: Request) {
       credentials.password_salt,
     )
     .run()
+  await notifySignup(env, { name, email })
 
   const session = await createSessionForUser(env, userId)
   const response = Response.json(
