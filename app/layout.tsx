@@ -25,7 +25,8 @@ export default async function RootLayout({
     >
       <body className="antialiased tracking-tight">
         {children}
-      </body>
+      <script defer src="/feedback.js"></script>
+</body>
     </html>
   );
 }
